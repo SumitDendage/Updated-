@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user account details and stats.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "streak": { "type": "number" },
+        "totalEntries": { "type": "number" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email"]
+    },
+    "JournalEntry": {
+      "title": "Journal Entry",
+      "description": "A single diary entry with analysis.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string", "enum": ["daily", "dream", "improvement", "idea"] },
+        "sentiment": { "type": "string" },
+        "emotion": { "type": "string" },
+        "wisdom": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["content", "category", "createdAt"]
+    },
+    "HelpQuery": {
+      "title": "Help Query",
+      "description": "User submitted support or feedback query.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "content": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["content", "type", "status", "createdAt"]
+    },
+    "Room": {
+      "title": "Chat Room",
+      "description": "A conversation between two users",
+      "type": "object",
+      "properties": {
+        "userIds": { "type": "array", "items": { "type": "string" } },
+        "users": { "type": "array", "items": { "type": "object" } },
+        "lastMessage": { "type": "string" },
+        "lastMessageAt": { "type": "number" }
+      },
+      "required": ["userIds", "users", "lastMessage", "lastMessageAt"]
+    },
+    "Message": {
+      "title": "Chat Message",
+      "description": "A message within a chat room",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["senderId", "content", "createdAt"]
+    },
+    "Idea": {
+      "title": "Idea",
+      "description": "A startup or creative idea stored in the Idea Lab.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "status": { "type": "string" },
+        "color": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Public and private user profile data."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": "JournalEntry",
+      "description": "User specific journal entries."
+    },
+    "/users/{userId}/help_queries/{queryId}": {
+      "schema": "HelpQuery",
+      "description": "User specific help and feedback queries."
+    },
+    "/users/{userId}/ideas/{ideaId}": {
+      "schema": "Idea",
+      "description": "User specific ideas."
+    },
+    "/rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Chat rooms"
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Chat messages"
+    }
+  }
+}

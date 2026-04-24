@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --aura-bg: #0A0C10;
+  --aura-text: #FFFFFF;
+  --aura-teal: #2DD4BF;
+  --aura-purple: #A855F7;
+  --aura-dim: #94A3B8;
+  --aura-glass: rgba(255, 255, 255, 0.03);
+  --aura-glass-border: rgba(255, 255, 255, 0.08);
+}
+
+.theme-light-brown {
+  --aura-bg: #FDFBF7;
+  --aura-text: #451A03;
+  --aura-teal: #B45309;
+  --aura-purple: #78350F;
+  --aura-dim: #92400E;
+  --aura-glass: rgba(69, 26, 3, 0.05);
+  --aura-glass-border: rgba(69, 26, 3, 0.1);
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-aura-bg: var(--aura-bg);
+  --color-aura-text: var(--aura-text);
+  --color-aura-glass: var(--aura-glass);
+  --color-aura-glass-border: var(--aura-glass-border);
+  --color-aura-teal: var(--aura-teal);
+  --color-aura-purple: var(--aura-purple);
+  --color-aura-dim: var(--aura-dim);
+}
+
+@layer base {
+  body {
+    @apply bg-aura-bg text-aura-text antialiased overflow-hidden selection:bg-aura-teal selection:text-white transition-colors duration-500;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    @apply w-1.5 h-1.5;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-aura-glass-border rounded-full hover:bg-aura-dim/30 transition-colors;
+  }
+}
+
+.glass {
+  @apply bg-aura-glass backdrop-blur-xl border border-aura-glass-border;
+}
+
+.glass-card {
+  @apply bg-aura-glass backdrop-blur-md border border-aura-glass-border rounded-[24px];
+}
+
+.big-typography {
+  @apply font-bold leading-none tracking-[-0.04em] opacity-5 pointer-events-none select-none;
+}
+
+.micro-label {
+  @apply text-[10px] uppercase tracking-[0.3em] font-bold text-aura-teal;
+}
+
+.card-aura {
+  @apply bg-aura-glass border border-aura-glass-border rounded-[24px] p-8 transition-all duration-300 hover:border-aura-glass-border/40;
+}
+
+.btn-primary {
+  @apply px-8 py-3 rounded-xl bg-aura-text text-aura-bg text-xs font-bold uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply px-8 py-3 rounded-xl bg-aura-glass border border-aura-glass-border text-aura-text text-xs font-bold uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50;
+}
