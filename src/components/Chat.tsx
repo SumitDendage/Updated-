@@ -2,31 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, User, Bot, Loader2, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
-import OpenAI from 'openai';
+import { callAI } from '../lib/ai';
 
 export const AIService = {
   async chat(message: string, history: { role: 'user' | 'assistant', content: string }[]) {
-    const env = (import.meta as any).env;
-    const apiKey = env.VITE_OPENAI_API_KEY;
-    if (!apiKey) {
-      throw new Error('OpenAI API Key not found. Please add VITE_OPENAI_API_KEY to your environment.');
-    }
-
-    const openai = new OpenAI({
-      apiKey: apiKey,
-      dangerouslyAllowBrowser: true
-    });
-
-    const response = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [
-        { role: "system", content: "You are Aura, an empathetic and wise AI journal assistant. You help users reflect on their day, find patterns in their thoughts, and provide gentle guidance for personal growth." },
-        ...history,
-        { role: "user", content: message }
-      ],
-    });
-
-    return response.choices[0].message.content || "I couldn't generate a response.";
+    const { reply } = await callAI<{ reply: string }>('chat', { message, history });
+    return reply;
   }
 };
 
@@ -65,7 +46,7 @@ export default function Chat({ uid }: { uid: string }) {
       
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error: any) {
-      console.error('OpenAI Error:', error);
+      console.error('Aura chat error:', error);
       setMessages(prev => [...prev, { 
         role: 'assistant', 
         content: `Error: ${error.message || 'Failed to get response from AI'}` 

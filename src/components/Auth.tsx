@@ -56,7 +56,7 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
           </div>
           
           <h1 className="text-6xl md:text-7xl font-display font-semibold text-aura-text leading-[1.1]">
-            Unlock the <span className="text-transparent bg-clip-text bg-gradient-to-r from-aura-teal to-aura-purple">Wisdom</span> of your subconcious.
+            Unlock the <span className="text-transparent bg-clip-text bg-gradient-to-r from-aura-teal to-aura-purple">Wisdom</span> of your subconscious.
           </h1>
           
           <p className="text-xl text-aura-dim leading-relaxed max-w-lg">

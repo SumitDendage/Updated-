@@ -3,6 +3,7 @@ import { createServer as createViteServer } from "vite";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import { handleAI } from "./api/ai.mjs";
 
 dotenv.config();
 
@@ -11,13 +12,18 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json());
 
   // API routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
+  });
+
+  app.post("/api/ai", async (req, res) => {
+    const { status, body } = await handleAI(req.body, process.env);
+    res.status(status).json(body);
   });
 
   // Vite middleware for development

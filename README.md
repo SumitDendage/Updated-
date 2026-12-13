@@ -2,6 +2,16 @@
 
 An AI-powered journaling app for daily logs, dreams, self-improvement notes and ideas. Each entry is analysed for emotion and sentiment, and an assistant called **Aura** helps you reflect, spot patterns and grow.
 
+<!-- live:start -->
+[![Live demo](https://img.shields.io/badge/Live%20demo-sumitdendage--aurajournal.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://sumitdendage-aurajournal.netlify.app)
+[![CI](https://github.com/SumitDendage/Updated-/actions/workflows/ci.yml/badge.svg)](https://github.com/SumitDendage/Updated-/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Live demo: [sumitdendage-aurajournal.netlify.app](https://sumitdendage-aurajournal.netlify.app)**
+
+[![Screenshot of the live site](docs/screenshot.jpg)](https://sumitdendage-aurajournal.netlify.app)
+<!-- live:end -->
+
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -30,9 +40,11 @@ React 19 + TypeScript (Vite, Tailwind CSS 4, motion)
       ├── Firebase Auth ──────── email/password accounts
       ├── Cloud Firestore ────── /users/{uid}/entries, ideas, help queries
       ├── Firebase Storage ───── entry photos
-      ├── Gemini API ─────────── entry analysis, daily prompts
-      └── OpenAI API ─────────── Aura chat, Idea Lab
-Express (server.ts) serves the Vite dev server in development and dist/ in production.
+      └── POST /api/ai ───────── serverless function (keys stay on the server)
+                                   ├── Gemini API: entry analysis, daily prompts
+                                   └── OpenAI API: Aura chat, Idea Lab
+Production: static dist/ + Netlify Function (netlify/functions/ai.mjs).
+Development: Express (server.ts) serves Vite and the same /api/ai handler (api/ai.mjs).
 ```
 
 Data access is locked down in [`firestore.rules`](firestore.rules): users can only read and write their own documents, timestamps must come from the server, and shadow fields are rejected. The threat model ("dirty dozen" payloads) is documented in [`security_spec.md`](security_spec.md).
@@ -50,9 +62,13 @@ Data access is locked down in [`firestore.rules`](firestore.rules): users can on
 │   └── lib/
 │       ├── firebase.ts      # Firebase app, auth, Firestore, storage
 │       ├── storage.ts       # AuthService and StorageService (Firestore queries)
+│       ├── ai.ts            # client for POST /api/ai
 │       ├── gemini.ts        # entry analysis and reflective prompts
 │       └── utils.ts
-├── server.ts                # Express + Vite middleware
+├── api/ai.mjs               # server-side AI handler (Gemini + OpenAI)
+├── netlify/functions/ai.mjs # the same handler as a Netlify Function
+├── netlify.toml             # build, function and SPA routing config
+├── server.ts                # Express + Vite middleware for local development
 ├── firestore.rules          # security rules
 ├── firebase-blueprint.json  # data model
 └── firebase-applet-config.json
@@ -66,7 +82,7 @@ Prerequisites: Node.js 20+ and a Firebase project with Email/Password auth, Fire
 git clone https://github.com/SumitDendage/Updated-.git aura-journal
 cd aura-journal
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY and VITE_OPENAI_API_KEY
+cp .env.example .env         # add GEMINI_API_KEY and OPENAI_API_KEY
 ```
 
 Put your Firebase web config in `firebase-applet-config.json` and deploy the rules (`firebase deploy --only firestore:rules`). Then:
@@ -77,9 +93,17 @@ npm run lint     # type-check
 npm run build    # production build in dist/
 ```
 
-## Security note
+## Deployment
 
-The Gemini and OpenAI keys are read in the browser, which is fine for a personal deployment but exposes them to anyone using the site. For a public deployment, move the AI calls behind an endpoint in `server.ts` and keep the keys on the server.
+The app is deployed on **Netlify** from [`netlify.toml`](netlify.toml): `npm run build` publishes `dist/`, and `netlify/functions/ai.mjs` serves `/api/ai`. To turn on the AI features, add `GEMINI_API_KEY` and `OPENAI_API_KEY` under **Site configuration → Environment variables** in Netlify; without them, journaling, analytics and the rest of the app work and the AI panels show a "not configured" message.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) type-checks and builds every push and pull request.
+
+## Security
+
+- API keys are only read on the server (`api/ai.mjs`), never bundled into the browser code.
+- The AI endpoint validates the task, trims input sizes and caps chat history.
+- Firestore rules restrict every document to its owner (see [`security_spec.md`](security_spec.md)).
 
 ## Author
 
