@@ -7,6 +7,8 @@
 //   OPENAI_API_KEY  - the Aura chat assistant and Idea Lab
 //   GEMINI_MODEL    - optional, defaults to gemini-3-flash-preview
 //   OPENAI_MODEL    - optional, defaults to gpt-4o-mini
+//   GOOGLE_GEMINI_BASE_URL, OPENAI_BASE_URL - optional API base URLs; Netlify's
+//                     AI Gateway sets these together with its own keys
 
 const MAX_TEXT = 20000;
 const MAX_HISTORY = 20;
@@ -17,7 +19,8 @@ const clip = (value, max = MAX_TEXT) => String(value ?? "").slice(0, max);
 async function gemini(env, prompt, { asJson = false } = {}) {
   if (!env.GEMINI_API_KEY) throw Object.assign(new Error("AI analysis is not configured on this deployment."), { status: 503 });
   const model = env.GEMINI_MODEL || "gemini-3-flash-preview";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const base = (env.GOOGLE_GEMINI_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+  const res = await fetch(`${base}/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
     body: JSON.stringify({
@@ -32,7 +35,8 @@ async function gemini(env, prompt, { asJson = false } = {}) {
 
 async function openai(env, messages) {
   if (!env.OPENAI_API_KEY) throw Object.assign(new Error("The Aura assistant is not configured on this deployment."), { status: 503 });
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const base = (env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  const res = await fetch(`${base}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.OPENAI_API_KEY}` },
     body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-4o-mini", messages }),

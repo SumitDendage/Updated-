@@ -3,13 +3,13 @@
 An AI-powered journaling app for daily logs, dreams, self-improvement notes and ideas. Each entry is analysed for emotion and sentiment, and an assistant called **Aura** helps you reflect, spot patterns and grow.
 
 <!-- live:start -->
-[![Live demo](https://img.shields.io/badge/Live%20demo-sumitdendage--aurajournal.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://sumitdendage-aurajournal.netlify.app)
+[![Live demo](https://img.shields.io/badge/Live%20demo-sumitdendage--projects.netlify.app%2Faurajournal-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://sumitdendage-projects.netlify.app/aurajournal/)
 [![CI](https://github.com/SumitDendage/Updated-/actions/workflows/ci.yml/badge.svg)](https://github.com/SumitDendage/Updated-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Live demo: [sumitdendage-aurajournal.netlify.app](https://sumitdendage-aurajournal.netlify.app)**
+**Live demo: [sumitdendage-projects.netlify.app/aurajournal](https://sumitdendage-projects.netlify.app/aurajournal/)**
 
-[![Screenshot of the live site](docs/screenshot.jpg)](https://sumitdendage-aurajournal.netlify.app)
+[![Screenshot of the live site](docs/screenshot.jpg)](https://sumitdendage-projects.netlify.app/aurajournal/)
 <!-- live:end -->
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -95,7 +95,9 @@ npm run build    # production build in dist/
 
 ## Deployment
 
-The app is deployed on **Netlify** from [`netlify.toml`](netlify.toml): `npm run build` publishes `dist/`, and `netlify/functions/ai.mjs` serves `/api/ai`. To turn on the AI features, add `GEMINI_API_KEY` and `OPENAI_API_KEY` under **Site configuration → Environment variables** in Netlify; without them, journaling, analytics and the rest of the app work and the AI panels show a "not configured" message.
+The app is deployed on **Netlify** from [`netlify.toml`](netlify.toml): `npm run build` publishes `dist/`, and `netlify/functions/ai.mjs` serves `/api/ai`. To turn on the AI features, add `GEMINI_API_KEY` and `OPENAI_API_KEY` under **Site configuration → Environment variables** in Netlify (on Netlify's credit-based plans the AI Gateway can supply them instead: the handler honours the injected `GOOGLE_GEMINI_BASE_URL` and `OPENAI_BASE_URL`). Without them, journaling, analytics and the rest of the app work and the AI panels show a "not configured" message.
+
+The public demo runs with the AI panels switched off, so visitors cannot spend the hosting account's AI credits.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) type-checks and builds every push and pull request.
 
